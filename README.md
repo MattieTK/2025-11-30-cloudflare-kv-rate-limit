@@ -11,24 +11,21 @@ This worker provides a simple key-value storage API with two endpoints:
 
 ## Configuration
 
-The worker uses three Cloudflare bindings configured in `wrangler.jsonc`:
+The worker uses two Cloudflare bindings configured in `cloudflare.config.ts`:
 
-```jsonc
-"kv_namespaces": [{
-  "binding": "KV_STORE",
-  "id": "preview_id",
-  "preview_id": "preview_id"
-}],
-"ratelimits": [{
-  "binding": "RATE_LIMITER",
-  "simple": {
-    "limit": 10,
-    "period": 60
-  }
-}],
-"vars": {
-  "RATE_LIMIT_PER_MINUTE": "10"
-}
+```ts
+env: {
+	KV_STORE: bindings.kv({
+		id: 'e739eb2bf7b24b22b180dcf71500f521',
+	}),
+	RATE_LIMITER: bindings.rateLimit({
+		namespace: '1001',
+		simple: {
+			limit: 1,
+			period: 10,
+		},
+	}),
+},
 ```
 
 ## Rate Limiting
@@ -49,7 +46,7 @@ if (!rateLimitResult.success) {
 }
 ```
 
-Requests exceeding 10 per minute per IP receive a 429 response.
+Requests exceeding the configured limit (1 per 10 seconds) per IP receive a 429 response.
 
 **Note:** IP-based rate limiting can be problematic for users behind CGNAT or shared networks, as multiple users may share the same IP address. For production applications, consider using a user identifier (session token, API key) or a combination fingerprint (IP + User-Agent + other headers) as the rate limit key instead.
 
@@ -87,7 +84,9 @@ curl http://localhost:8787/
 ## Development
 
 ```bash
-npm run dev      # Start local development server
-npm run deploy   # Deploy to Cloudflare
-npm run cf-typegen  # Regenerate TypeScript types
+npm run dev        # Start local development server (cf dev)
+npm run build      # Build the Worker (cf build)
+npm run deploy     # Deploy to Cloudflare (cf deploy)
+npm run cf-typegen # Regenerate TypeScript types into .cloudflare/types (cf workers types)
+npm run typecheck  # Regenerate types and run tsc
 ```
