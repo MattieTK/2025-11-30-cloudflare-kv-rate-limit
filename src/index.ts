@@ -3,7 +3,7 @@
  *
  * Bindings used:
  * - env.KV_STORE: KV namespace for storing key-value pairs
- * - env.RATE_LIMITER: Rate limiting binding (configured in wrangler.jsonc)
+ * - env.RATE_LIMITER: Rate limiting binding (configured in cloudflare.config.ts)
  * - caches.default: Cloudflare Cache API for caching GET responses
  *
  * Environment variables:
@@ -66,8 +66,8 @@ export default {
 			/**
 			 * Rate Limiting Usage:
 			 * Uses Cloudflare's Rate Limiting API (env.RATE_LIMITER) to limit
-			 * requests per IP address. Configuration in wrangler.jsonc sets
-			 * limit to 10 requests per 60 seconds per unique IP.
+			 * requests per IP address. Configuration in cloudflare.config.ts sets
+			 * limit to 1 request per 10 seconds per unique IP.
 			 */
 			// Get client IP
 			const ip = request.headers.get('CF-Connecting-IP') ||

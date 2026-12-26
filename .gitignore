@@ -166,5 +166,9 @@ dist
 !.env.example
 .wrangler/
 
+# cf build output and generated types
+
+.cloudflare/
+
 .claude
 .vscode
